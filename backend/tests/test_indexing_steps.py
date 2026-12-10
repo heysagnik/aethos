@@ -151,7 +151,7 @@ def test_nim_client_request_and_response(settings):
     assert request.headers["Authorization"] == "Bearer test-key"
     body = request.read().decode()
     assert '"input_type":"query"' in body.replace(" ", "")
-    assert "nvidia/nemotron-3-embed-1b" in body
+    assert "nvidia/nemotron-3.5-embed-1b" in body
 
 
 @respx.mock

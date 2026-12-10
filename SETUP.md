@@ -37,16 +37,16 @@ You give me (or put in Vercel's environment settings) the values marked **SECRET
 | `QUEUE_MODE` | `qstash` |
 
 ### NVIDIA NIM (review model and embeddings)
-One NVIDIA key covers both. The review is written by `nvidia/nemotron-3-super-120b-a12b` through NIM chat completions (`REVIEW_MODEL`, `LLM_TIMEOUT_SECONDS`). Cost figures in the dashboard come from `LLM_PRICES` in `backend/aethos/settings/base.py`; an unlisted model shows $0.
+One NVIDIA key covers both. The review is written by `nvidia/nemotron-3-ultra-550b-a55b` through NIM chat completions (`REVIEW_MODEL`, `LLM_TIMEOUT_SECONDS`). Cost figures in the dashboard come from `LLM_PRICES` in `backend/aethos/settings/base.py`; an unlisted model shows $0.
 
-Embeddings power the "similar existing code" part of each review. Aethos embeds every code chunk while indexing with `nvidia/nemotron-3-embed-1b` (2048 dimensions) through NVIDIA's hosted API, and stores the vectors in Neon with pgvector (a `halfvec` column). At review time it searches with the stored vectors of the code being changed.
+Embeddings power the "similar existing code" part of each review. Aethos embeds every code chunk while indexing with `nvidia/nemotron-3.5-embed-1b` (2048 dimensions) through NVIDIA's hosted API, and stores the vectors in Neon with pgvector (a `halfvec` column). At review time it searches with the stored vectors of the code being changed.
 
 1. Create an API key at https://build.nvidia.com.
 
 | Variable | Value |
 |---|---|
 | `NVIDIA_API_KEY` **SECRET** | your key (starts with `nvapi-`) |
-| `EMBEDDING_MODEL` | default `nvidia/nemotron-3-embed-1b` |
+| `EMBEDDING_MODEL` | default `nvidia/nemotron-3.5-embed-1b` |
 
 - Without a key, indexing still works and reviews use keyword matching.
 - New files in a PR have no stored vectors yet, so reviews of PRs that only add files use keyword matching.

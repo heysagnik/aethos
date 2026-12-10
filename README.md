@@ -28,7 +28,7 @@ Most AI reviewers read the whole repository or just the diff. Aethos indexes you
 - **Merge-readiness verdict**: `ready`, `ready with suggestions` or `not ready`, with every reason listed.
 - **Inline suggestions** you can apply in one click, plus the performance bottlenecks to fix first.
 - **Code index** of symbols, calls, imports and tests (tree-sitter for Python, JavaScript and TypeScript), refreshed on every push.
-- **Semantic search** over your code with NVIDIA `nemotron-3-embed-1b`, falling back to keyword matching.
+- **Semantic search** over your code with NVIDIA `nemotron-3.5-embed-1b`, falling back to keyword matching.
 - **Dashboard** with stats, repositories (most recently reviewed first), reviews and a context-pack inspector.
 - **Comment-only**: never approves, merges or edits your code.
 
@@ -43,7 +43,7 @@ Most AI reviewers read the whole repository or just the diff. Aethos indexes you
 
 1. **Triage** skips bot PRs, lockfile-only, docs-only and oversized changes at zero LLM cost.
 2. **Pack** builds a token-budgeted context from the index. No LLM is involved, and the pack is stored so you can inspect it.
-3. **Review** makes a single `nvidia/nemotron-3-super-120b-a12b` call that returns structured findings.
+3. **Review** makes a single `nvidia/nemotron-3-ultra-550b-a55b` call that returns structured findings.
 4. **Post** computes the verdict from the findings plus CI status, conflicts, draft state and test changes, then posts one GitHub review.
 
 Indexing runs on the server: it downloads the default branch, parses it, and embeds the chunks in short queue steps. It starts when you install the app, on every push to the default branch, and from the **Re-index** button.
@@ -55,7 +55,7 @@ Indexing runs on the server: it downloads the default branch, parses it, and emb
 | API | Django + django-ninja on Vercel |
 | Database | Neon Postgres with pgvector |
 | Queue | Upstash QStash |
-| Models | NVIDIA NIM: `nemotron-3-super-120b-a12b` (reviews), `nemotron-3-embed-1b` (embeddings) |
+| Models | NVIDIA NIM: `nemotron-3-ultra-550b-a55b` (reviews), `nemotron-3.5-embed-1b` (embeddings) |
 | Frontend | Vite, React, TypeScript, Tailwind v4, shadcn/ui on Base UI |
 
 ## Quick start
