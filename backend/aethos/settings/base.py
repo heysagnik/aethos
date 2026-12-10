@@ -104,20 +104,20 @@ QSTASH_CURRENT_SIGNING_KEY = env("QSTASH_CURRENT_SIGNING_KEY", "")
 QSTASH_NEXT_SIGNING_KEY = env("QSTASH_NEXT_SIGNING_KEY", "")
 
 # Reviews use NVIDIA NIM chat completions with the same NVIDIA_API_KEY as embeddings (set below).
-REVIEW_MODEL = env("REVIEW_MODEL", "nvidia/nemotron-3-super-120b-a12b")
+REVIEW_MODEL = env("REVIEW_MODEL", "nvidia/nemotron-3-ultra-550b-a55b")
 LLM_TIMEOUT_SECONDS = float(env("LLM_TIMEOUT_SECONDS", "120"))
 LLM_MAX_OUTPUT_TOKENS = int(env("LLM_MAX_OUTPUT_TOKENS", "3000"))
 # USD per 1M tokens (input, output). Hosted NIM trial usage has no listed price, so an unknown
 # model costs $0 in the dashboard. Add an entry here if you pay for a model.
 LLM_PRICES: dict[str, tuple[Decimal, Decimal]] = {}
 
-# Embeddings: NVIDIA NIM (hosted) computes nvidia/nemotron-3-embed-1b vectors for every code chunk
+# Embeddings: NVIDIA NIM (hosted) computes nvidia/nemotron-3.5-embed-1b vectors for every code chunk
 # while a repository is indexed. Reviews search with the stored vectors of the code being changed.
 # Chunks without a vector use identifier-token matching. The dimension is fixed by the model and
 # by the database column.
 NVIDIA_API_KEY = env("NVIDIA_API_KEY", "")
 NVIDIA_BASE_URL = env("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1").rstrip("/")
-EMBEDDING_MODEL = env("EMBEDDING_MODEL", "nvidia/nemotron-3-embed-1b")
+EMBEDDING_MODEL = env("EMBEDDING_MODEL", "nvidia/nemotron-3.5-embed-1b")
 EMBEDDING_DIM = 2048
 EMBED_BATCH_SIZE = int(env("EMBED_BATCH_SIZE", "32"))
 EMBED_BATCHES_PER_STEP = int(env("EMBED_BATCHES_PER_STEP", "4"))
