@@ -15,7 +15,7 @@ Phase 1 is implemented. The text below is the original plan. Where it mentions K
 
 | Plan said | What was built | Why |
 |---|---|---|
-| Anthropic API | **NVIDIA NIM chat completions** (`nemotron-3-5-bolt-e4b`, JSON mode, OpenAI-compatible API, shared `INFERKIT_API_KEY`) | Requested (first Groq, then NIM). Prices (`LLM_PRICES`) are empty, so costs show $0 until you add them; JSON-mode support on NIM must be checked against NVIDIA's docs. |
+| Anthropic API | **NVIDIA NIM chat completions** (`laguna-xs-2-1`, JSON mode, OpenAI-compatible API, shared `INFERKIT_API_KEY`) | Requested (first Groq, then NIM). Prices (`LLM_PRICES`) are empty, so costs show $0 until you add them; JSON-mode support on NIM must be checked against NVIDIA's docs. |
 | pgvector embeddings for "similar code" | **NVIDIA NIM `nemotron-3-5-embed-1b`** (2048-d) computed by the server while indexing, stored in a pgvector `halfvec(2048)` column with an HNSW index; reviews query with the stored vectors of the changed symbols; identifier-token matching is the fallback | `halfvec` keeps the HNSW index possible above 2000 dimensions. No model runs on Vercel. |
 | Index built on install | **Index built by the server** in queued steps (`index`, then `embed`): on install or repository add, on every push to the default branch, and from the dashboard's Re-index button | The repository is downloaded as a tarball with the installation token and parsed with tree-sitter; no workflow file is added to user repositories. Requires the Contents (read) permission and the Push event. |
 | Prompt caching | Not used | The prompt is ordered stable-first so provider-side caching can help if it is available. |

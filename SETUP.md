@@ -37,7 +37,7 @@ You give me (or put in Vercel's environment settings) the values marked **SECRET
 | `QUEUE_MODE` | `qstash` |
 
 ### Inferkit (review model and embeddings)
-One Inferkit key covers both. The review is written by `nemotron-3-5-bolt-e4b` through the gateway's chat completions (`REVIEW_MODEL`, `LLM_TIMEOUT_SECONDS`). Cost figures in the dashboard come from `LLM_PRICES` in `backend/aethos/settings/base.py`; an unlisted model shows $0.
+One Inferkit key covers both. The review is written by `laguna-xs-2-1` through the gateway's chat completions (`LLM_TIMEOUT_SECONDS`). Cost figures in the dashboard come from `LLM_PRICES` in `backend/aethos/settings/base.py`; an unlisted model shows $0.
 
 Embeddings power the "similar existing code" part of each review. Aethos embeds every code chunk while indexing with `nemotron-3-5-embed-1b` (2048 dimensions) through the Inferkit gateway, and stores the vectors in Neon with pgvector (a `halfvec` column). At review time it searches with the stored vectors of the code being changed.
 
@@ -46,7 +46,6 @@ Embeddings power the "similar existing code" part of each review. Aethos embeds 
 | Variable | Value |
 |---|---|
 | `INFERKIT_API_KEY` **SECRET** | your key (starts with `nvapi-`) |
-| `EMBEDDING_MODEL` | default `nemotron-3-5-embed-1b` |
 
 - Without a key, indexing still works and reviews use keyword matching.
 - New files in a PR have no stored vectors yet, so reviews of PRs that only add files use keyword matching.

@@ -104,7 +104,7 @@ QSTASH_CURRENT_SIGNING_KEY = env("QSTASH_CURRENT_SIGNING_KEY", "")
 QSTASH_NEXT_SIGNING_KEY = env("QSTASH_NEXT_SIGNING_KEY", "")
 
 # Reviews use NVIDIA NIM chat completions with the same INFERKIT_API_KEY as embeddings (set below).
-REVIEW_MODEL = env("REVIEW_MODEL", "nemotron-3-5-bolt-e4b")
+REVIEW_MODEL = "laguna-xs-2-1"
 LLM_TIMEOUT_SECONDS = float(env("LLM_TIMEOUT_SECONDS", "120"))
 LLM_MAX_OUTPUT_TOKENS = int(env("LLM_MAX_OUTPUT_TOKENS", "3000"))
 # USD per 1M tokens (input, output). Hosted NIM trial usage has no listed price, so an unknown
@@ -116,8 +116,8 @@ LLM_PRICES: dict[str, tuple[Decimal, Decimal]] = {}
 # Chunks without a vector use identifier-token matching. The dimension is fixed by the model and
 # by the database column.
 INFERKIT_API_KEY = env("INFERKIT_API_KEY", "")
-INFERKIT_BASE_URL = env("INFERKIT_BASE_URL", "https://inferkit.sagnik.workers.dev/v1").rstrip("/")
-EMBEDDING_MODEL = env("EMBEDDING_MODEL", "nemotron-3-5-embed-1b")
+INFERKIT_BASE_URL = "https://inferkit.sagnik.workers.dev/v1"
+EMBEDDING_MODEL = "nemotron-3-5-embed-1b"
 EMBEDDING_DIM = 2048
 EMBED_BATCH_SIZE = int(env("EMBED_BATCH_SIZE", "32"))
 EMBED_BATCHES_PER_STEP = int(env("EMBED_BATCHES_PER_STEP", "4"))
