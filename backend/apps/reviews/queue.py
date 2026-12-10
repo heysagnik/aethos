@@ -43,5 +43,6 @@ def enqueue(step: str, payload: dict[str, Any], dedup_key: str) -> None:
         url=f"{settings.APP_BASE_URL}/api/steps/{step}",
         body=payload,
         retries=STEP_RETRIES,
+        retry_delay="10000 * pow(3, retried)",  # 10s, 30s, 90s
         deduplication_id=_dedup_id(step, dedup_key),
     )

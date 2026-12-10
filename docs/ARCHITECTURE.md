@@ -47,7 +47,7 @@ How the app works end to end.
 1. An `installation` or `push` webhook (or the dashboard's Re-index button) queues the `index` step.
 2. The step downloads the default branch as a tarball with the installation token and parses it with tree-sitter (Python, JS, TS) into symbols, import/call/test edges and chunks.
 3. Only files whose content hash changed are replaced. The repository is marked ready.
-4. The `embed` step sends chunks to NVIDIA NIM (`nvidia/nemotron-3.5-embed-1b`, 2048-d) a few batches at a time and re-queues itself until every chunk has a vector.
+4. The `embed` step sends chunks to NVIDIA NIM (`nemotron-3-5-embed-1b`, 2048-d) a few batches at a time and re-queues itself until every chunk has a vector.
 5. Neon now holds the code graph and the vectors.
 
 ## Flow 3: review a PR

@@ -36,17 +36,16 @@ You give me (or put in Vercel's environment settings) the values marked **SECRET
 | `QSTASH_NEXT_SIGNING_KEY` **SECRET** | next signing key |
 | `QUEUE_MODE` | `qstash` |
 
-### NVIDIA NIM (review model and embeddings)
-One NVIDIA key covers both. The review is written by `nvidia/nemotron-3-ultra-550b-a55b` through NIM chat completions (`REVIEW_MODEL`, `LLM_TIMEOUT_SECONDS`). Cost figures in the dashboard come from `LLM_PRICES` in `backend/aethos/settings/base.py`; an unlisted model shows $0.
+### Inferkit (review model and embeddings)
+One Inferkit key covers both. The review is written by `laguna-xs-2-1` through the gateway's chat completions (`LLM_TIMEOUT_SECONDS`). Cost figures in the dashboard come from `LLM_PRICES` in `backend/aethos/settings/base.py`; an unlisted model shows $0.
 
-Embeddings power the "similar existing code" part of each review. Aethos embeds every code chunk while indexing with `nvidia/nemotron-3.5-embed-1b` (2048 dimensions) through NVIDIA's hosted API, and stores the vectors in Neon with pgvector (a `halfvec` column). At review time it searches with the stored vectors of the code being changed.
+Embeddings power the "similar existing code" part of each review. Aethos embeds every code chunk while indexing with `nemotron-3-5-embed-1b` (2048 dimensions) through the Inferkit gateway, and stores the vectors in Neon with pgvector (a `halfvec` column). At review time it searches with the stored vectors of the code being changed.
 
-1. Create an API key at https://build.nvidia.com.
+1. Create an API key in your Inferkit gateway.
 
 | Variable | Value |
 |---|---|
-| `NVIDIA_API_KEY` **SECRET** | your key (starts with `nvapi-`) |
-| `EMBEDDING_MODEL` | default `nvidia/nemotron-3.5-embed-1b` |
+| `INFERKIT_API_KEY` **SECRET** | your key (starts with `nvapi-`) |
 
 - Without a key, indexing still works and reviews use keyword matching.
 - New files in a PR have no stored vectors yet, so reviews of PRs that only add files use keyword matching.
@@ -168,7 +167,7 @@ I could not verify these without live credentials. Each is a one-line fix if the
 - [ ] **Indexing.** Index a repository from its page. A run is one `index` step followed by `embed` steps; if a large repository times out, raise `maxDuration` in `vercel.json` or lower `INDEX_MAX_FILES`. The GitHub App must have **Contents: Read-only** and subscribe to **Push**.
 - [ ] **Review model JSON mode.** The review call asks for a JSON object (`response_format`). If NIM rejects it for your model, tell me; the parser already handles fenced JSON and strips `<think>` blocks. Nemotron is a reasoning model, so check latency against `LLM_TIMEOUT_SECONDS` and Vercel's `maxDuration`.
 - [ ] **NIM rate limits.** Hosted NIM keys are rate limited; concurrent reviews can hit `429`, and QStash retries the step.
-- [ ] **Embeddings.** After indexing, the repository page should report all code chunks embedded. If not, check the `embed` step logs (a missing or invalid `NVIDIA_API_KEY`, or NIM rate limits; steps retry through QStash). I could not confirm NVIDIA's exact request fields from its docs, so check the first real call.
+- [ ] **Embeddings.** After indexing, the repository page should report all code chunks embedded. If not, check the `embed` step logs (a missing or invalid `INFERKIT_API_KEY`, or NIM rate limits; steps retry through QStash). I could not confirm NVIDIA's exact request fields from its docs, so check the first real call.
 - [ ] **pgvector on Neon.** The migration runs `CREATE EXTENSION IF NOT EXISTS vector`; I tested the migration, HNSW index and nearest-neighbour query on a local Postgres 16-series build with pgvector 0.6.2 but not on Neon itself.
 - [ ] **Neon cold start.** The first request after idle can take a second or two.
 - [ ] **Dashboard look.** The frontend builds, type-checks and passes its tests, but I have not looked at it in a browser. Open `/` and `/app` in light and dark mode and tell me what to adjust.

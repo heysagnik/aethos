@@ -84,7 +84,7 @@ def test_reindex_only_replaces_changed_files(db, repo, gateway, monkeypatch):
 
 
 def test_index_without_an_api_key_skips_embedding(db, repo, gateway, settings):
-    settings.NVIDIA_API_KEY = ""
+    settings.INFERKIT_API_KEY = ""
     indexer.step_index({"repo_id": repo.pk})
     repo.refresh_from_db()
     assert repo.index_status == IndexStatus.READY
@@ -134,7 +134,7 @@ def test_reindex_endpoint(db, client, user, repo, gateway, monkeypatch):
 
 @respx.mock
 def test_nim_client_request_and_response(settings):
-    route = respx.post(f"{settings.NVIDIA_BASE_URL}/embeddings").mock(
+    route = respx.post(f"{settings.INFERKIT_BASE_URL}/embeddings").mock(
         return_value=httpx.Response(
             200,
             json={
@@ -151,13 +151,13 @@ def test_nim_client_request_and_response(settings):
     assert request.headers["Authorization"] == "Bearer test-key"
     body = request.read().decode()
     assert '"input_type":"query"' in body.replace(" ", "")
-    assert "nvidia/nemotron-3.5-embed-1b" in body
+    assert "nemotron-3-5-embed-1b" in body
 
 
 @respx.mock
 def test_nim_client_rejects_wrong_dimension_and_retries(settings, monkeypatch):
     monkeypatch.setattr(nim.time, "sleep", lambda _s: None)
-    url = f"{settings.NVIDIA_BASE_URL}/embeddings"
+    url = f"{settings.INFERKIT_BASE_URL}/embeddings"
     respx.post(url).mock(
         side_effect=[
             httpx.Response(503),
@@ -170,6 +170,6 @@ def test_nim_client_rejects_wrong_dimension_and_retries(settings, monkeypatch):
 
 @respx.mock
 def test_nim_client_gives_up_on_client_errors(settings):
-    respx.post(f"{settings.NVIDIA_BASE_URL}/embeddings").mock(return_value=httpx.Response(401))
+    respx.post(f"{settings.INFERKIT_BASE_URL}/embeddings").mock(return_value=httpx.Response(401))
     with pytest.raises(nim.EmbeddingError, match="401"):
         nim.embed_texts(["a"])

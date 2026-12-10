@@ -23,6 +23,11 @@ _MILLION = Decimal(1_000_000)
 class LLMRequestError(RuntimeError):
     """The model API rejected or failed the request."""
 
+    def __init__(self, message: str, status: int = 0) -> None:
+        super().__init__(message)
+        # Retrying cannot fix a bad request, bad key or retired model.
+        self.permanent = status in {400, 401, 403, 404, 410, 422}
+
 
 class LLMOutputError(ValueError):
     """The model returned something that is not a valid ReviewOutput."""
@@ -54,8 +59,11 @@ class NimLLM:
     def complete_json(self, *, model: str, system: str, user: str, max_tokens: int) -> LLMResult:
         started = time.monotonic()
         response = self._client.post(
-            f"{settings.NVIDIA_BASE_URL}/chat/completions",
-            headers={"Authorization": f"Bearer {settings.NVIDIA_API_KEY}"},
+            f"{settings.INFERKIT_BASE_URL}/chat/completions",
+            headers={
+                "Authorization": f"Bearer {settings.INFERKIT_API_KEY}",
+                "x-gw-collect-log": "false",  # prompts contain repository code
+            },
             json={
                 "model": model,
                 "messages": [
@@ -68,7 +76,9 @@ class NimLLM:
             },
         )
         if response.status_code >= 400:
-            raise LLMRequestError(f"NIM returned {response.status_code}: {response.text[:300]}")
+            raise LLMRequestError(
+                f"NIM returned {response.status_code}: {response.text[:300]}", response.status_code
+            )
         data = response.json()
         choice = data["choices"][0]
         usage = data.get("usage") or {}

@@ -12,7 +12,7 @@ from django.views.decorators.http import require_POST
 from qstash import Receiver
 from qstash.errors import SignatureError
 
-from apps.reviews import pipeline
+from apps.reviews import llm, pipeline
 from apps.reviews.queue import STEP_RETRIES
 
 logger = logging.getLogger(__name__)
@@ -53,7 +53,8 @@ def run_step(request: HttpRequest, step: str) -> HttpResponse:
     except Exception as exc:
         retried = int(request.headers.get("Upstash-Retried", "0") or 0)
         logger.exception("Step %s failed (attempt %s)", step, retried + 1)
-        if retried >= STEP_RETRIES:
+        permanent = isinstance(exc, llm.LLMRequestError) and exc.permanent
+        if permanent or retried >= STEP_RETRIES:
             pipeline.mark_failed(step, payload, f"{type(exc).__name__}: {exc}")
             return JsonResponse({"status": "failed"})
         return HttpResponse(status=500)

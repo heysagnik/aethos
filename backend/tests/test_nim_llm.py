@@ -9,7 +9,7 @@ from apps.reviews import llm
 
 @respx.mock
 def test_nim_llm_request_and_usage(settings):
-    route = respx.post(f"{settings.NVIDIA_BASE_URL}/chat/completions").mock(
+    route = respx.post(f"{settings.INFERKIT_BASE_URL}/chat/completions").mock(
         return_value=httpx.Response(
             200,
             json={
@@ -38,7 +38,7 @@ def test_nim_llm_request_and_usage(settings):
 
 @respx.mock
 def test_nim_llm_raises_on_error_status(settings):
-    respx.post(f"{settings.NVIDIA_BASE_URL}/chat/completions").mock(
+    respx.post(f"{settings.INFERKIT_BASE_URL}/chat/completions").mock(
         return_value=httpx.Response(429)
     )
     with pytest.raises(llm.LLMRequestError, match="429"):
@@ -48,3 +48,9 @@ def test_nim_llm_raises_on_error_status(settings):
 def test_reasoning_blocks_are_ignored_when_parsing():
     text = '<think>let me check</think>\n```json\n{"summary": "ok", "findings": []}\n```'
     assert llm.parse_review(text).findings == []
+
+
+def test_only_unfixable_request_errors_are_permanent():
+    assert llm.LLMRequestError("gone", 410).permanent
+    assert not llm.LLMRequestError("busy", 429).permanent
+    assert not llm.LLMRequestError("down", 503).permanent

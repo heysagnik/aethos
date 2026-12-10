@@ -26,7 +26,7 @@ def chunk_embedding_text(path: str, qualified_name: str, text: str) -> str:
 
 
 def is_configured() -> bool:
-    return bool(settings.NVIDIA_API_KEY)
+    return bool(settings.INFERKIT_API_KEY)
 
 
 def embed_texts(
@@ -40,8 +40,11 @@ def embed_texts(
     for attempt in range(RETRIES):
         try:
             response = http.post(
-                f"{settings.NVIDIA_BASE_URL}/embeddings",
-                headers={"Authorization": f"Bearer {settings.NVIDIA_API_KEY}"},
+                f"{settings.INFERKIT_BASE_URL}/embeddings",
+                headers={
+                    "Authorization": f"Bearer {settings.INFERKIT_API_KEY}",
+                    "x-gw-collect-log": "false",  # prompts contain repository code
+                },
                 json={
                     "model": settings.EMBEDDING_MODEL,
                     "input": texts,
