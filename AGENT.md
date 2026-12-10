@@ -71,7 +71,7 @@ api (ninja routers / views)  ->  services.py  ->  selectors.py  ->  models.py
 - Deterministic output: same repo state gives the same symbols, edges and ordering.
 - Never crash the whole run on one bad file: record the failure, skip the file, continue, and report counts at the end.
 - Treat all repo contents as untrusted. Never execute repo code. Cap file size, file count and archive size, and skip generated/vendored paths.
-- Embeddings come from NVIDIA NIM (`nvidia/nemotron-3.5-embed-1b`, 2048-d, stored as pgvector `halfvec`). A missing key or an unavailable service must degrade to keyword matching, never fail a review.
+- Embeddings come from NVIDIA NIM (`nemotron-3-5-embed-1b`, 2048-d, stored as pgvector `halfvec`). A missing key or an unavailable service must degrade to keyword matching, never fail a review.
 - Golden tests with small fixture repos for every supported language and edge kind; mock the NIM API in tests.
 
 ## 5. Frontend conventions (React / TypeScript / shadcn/ui)
